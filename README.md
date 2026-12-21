@@ -23,3 +23,14 @@ Source PostgreSQL -> raw CSV -> PySpark transform -> warehouse.daily_sales_summa
 - "connection" error -> check DB / VPN, then Clear task to rerun
 - "DQ FAIL: zero rows" -> do NOT rerun blindly; escalate to L2 (source may be empty)
 - Rerun is safe: the load deletes and reinserts the same dates (idempotent)
+
+## Test results (run in GitHub Codespaces)
+- Source: 30,005 orders -> 5 duplicates removed -> 26,270 completed -> 7,450 summary rows loaded
+- Reconciliation: warehouse total = source total = 167,711,750.19
+- Failure testing:
+
+| Scenario | Error seen | Action |
+|---|---|---|
+| Wrong DB password | `password authentication failed` | Escalate to L2, check credentials |
+| No data for the date | `DQ FAIL: zero rows produced` | Do not rerun, ask source team |
+| Database stopped | `Connection refused` | Inform DB team, rerun after restart |
